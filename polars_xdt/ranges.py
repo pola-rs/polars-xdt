@@ -9,7 +9,7 @@ mapping = {"Mon": 1, "Tue": 2, "Wed": 3, "Thu": 4, "Fri": 5, "Sat": 6, "Sun": 7}
 
 if TYPE_CHECKING:
     import sys
-    from collections.abc import Sequence
+    from collections.abc import Collection, Sequence
 
     if sys.version_info >= (3, 10):
         from typing import TypeAlias
@@ -32,7 +32,7 @@ def date_range(
     closed: ClosedInterval = ...,
     eager: Literal[False] = ...,
     weekend: Sequence[str] = ...,
-    holidays: Sequence[date] | None = ...,
+    holidays: Collection[date] | None = ...,
 ) -> pl.Expr: ...
 
 
@@ -45,7 +45,7 @@ def date_range(
     closed: ClosedInterval = ...,
     eager: Literal[True],
     weekend: Sequence[str] = ...,
-    holidays: Sequence[date] | None = ...,
+    holidays: Collection[date] | None = ...,
 ) -> pl.Series: ...
 
 
@@ -58,7 +58,7 @@ def date_range(
     closed: ClosedInterval = ...,
     eager: bool = ...,
     weekend: Sequence[str] = ...,
-    holidays: Sequence[date] | None = ...,
+    holidays: Collection[date] | None = ...,
 ) -> pl.Series | pl.Expr: ...
 
 
@@ -70,7 +70,7 @@ def date_range(  # noqa: PLR0913
     closed: ClosedInterval = "both",
     eager: bool = False,
     weekend: Sequence[str] = ("Sat", "Sun"),
-    holidays: Sequence[date] | None = None,
+    holidays: Collection[date] | None = None,
 ) -> pl.Series | pl.Expr:
     """
     Create a range of dates with a given interval and filter out weekends and holidays.
@@ -96,7 +96,7 @@ def date_range(  # noqa: PLR0913
         The days of the week that are considered weekends. Defaults to ("Sat", "Sun").
     holidays
         The holidays to exclude from the calculation. Defaults to None. This should
-        be a list of ``datetime.date`` s.
+        be a collection of ``datetime.date`` s (for example a list, tuple or set).
 
     Returns
     -------
@@ -135,8 +135,7 @@ def date_range(  # noqa: PLR0913
         weekend_int = [6, 7]
     else:
         weekend_int = sorted({mapping[name] for name in weekend})
-    if holidays is None:
-        holidays = []
+    holidays = [] if holidays is None else list(holidays)
 
     if not (isinstance(interval, str) and re.match(r"^-?\d+bd$", interval)):
         msg = "Only intervals of the form 'nbd' (where n is an integer) are supported."
